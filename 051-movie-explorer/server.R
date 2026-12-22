@@ -6,7 +6,12 @@ if (FALSE) {
 }
 
 # Set up handles to database tables on app start
-db <- src_sqlite("movies.db")
+db <- DBI::dbConnect(RSQLite::SQLite(), "movies.db")
+shiny::onStop(function() {
+  if (DBI::dbIsValid(db)) {
+    DBI::dbDisconnect(db)
+  }
+})
 omdb <- tbl(db, "omdb")
 tomatoes <- tbl(db, "tomatoes")
 
